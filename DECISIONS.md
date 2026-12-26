@@ -7,8 +7,9 @@ thesis (PLAN.md §1) is a question for Una, not an entry here.
 
 Calls made under Una's December brief. **For Una to review** at the gate.
 
-- **The note-for-note ban is lifted for the player's own copy.** The December
-  brief asks for a bass line as a layer on the gig chart. Sharing those lines is
+- **The note-for-note ban is lifted for the player's own copy.** This records
+  Una's December brief, which asks for a bass line as a layer on the gig chart.
+  It replaces the rule in PLAN.md §2 and Phase 4, and the note in `schema.ts`. Sharing those lines is
   still off, and needs legal advice first.
 - **Twelve lines written for this test**, in `gate1/keys`. Song riffs would put
   copyrighted lines in a public repo, and a model may already know them.

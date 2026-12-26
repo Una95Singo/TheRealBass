@@ -4,15 +4,17 @@ Studied 26 December 2026, before any design work. Next look: before gate 2.
 
 ## What this means for the product
 
-1. **Rhythm is the gap, not pitch.** Both professional reviews found pitch good
-   and rhythm poor. Recording to a known click removes the part that fails.
+1. **Rhythm fails more than pitch, but bass fails on both.** Two MusicRadar
+   reviews found rhythm the weaker side. Players also report octave jumps and
+   other instruments read as bass. A known click should remove tempo and downbeat
+   errors. Swing and loose timing still need testing.
 2. **Say when a bar is unsure.** No review of these tools mentions a confidence
    mark. The complaint is finding errors that looked like facts.
 3. **Fixing has to be faster than writing by hand.** One reviewer found cleanup
    harder than writing the chart. That is the gate 1 number.
 4. **Nothing moves on stage unless the player means it.** An iReal Pro update
    let a resting finger reorder a setlist, and it nearly cost someone a gig.
-5. **Free stays free.** Paywalls added later are the most common complaint about
+5. **Free stays free.** Paywalls added later are a frequent complaint about
    Songsterr and Moises.
 6. **Tab has to be playable.** Songsterr's AI tabs are criticised for impossible
    fretboard positions.
@@ -29,7 +31,8 @@ Studied 26 December 2026, before any design work. Next look: before gate 2.
 
 MusicRadar also [tested Klangio](https://www.musicradar.com/music-tech/klang-io-promises-to-turn-audio-into-notated-transcriptions-lead-sheets-and-guitar-tabs-but-does-it-actually-work-klang-io-transcription-studio-review)
 in July 2026. With key, metre, tempo and instruments given, it called one bass
-line "quite accurate". Swing and loose timing still failed.
+line "quite accurate". It rated a transcription of the reviewer's own melody and
+bass line "not very good", and swing and loose timing still failed.
 
 ## Professional charts
 
@@ -47,8 +50,8 @@ line "quite accurate". Swing and loose timing still failed.
 
 | Check                                         | Finding                                                                                                         |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Form roadmap, key, tempo, bass notes, sources | Better than anything above. Keep.                                                                               |
-| Staff on paper                                | About 7.9 mm. Right.                                                                                            |
+| Form roadmap, key, tempo, bass notes, sources | More than the reviews describe in any of these apps. Keep.                                                      |
+| Staff on paper                                | About 7.9 mm. Just under the preferred size, above the 7 mm minimum.                                            |
 | Staff on a screen, same layout                | About 6 mm on an 11-inch iPad and under 3 mm on an iPhone. Too small. The stage view needs fewer bars per line. |
 | Slash spacing                                 | Beat 1 stretches when two chords share a bar (Billie Jean), so beats don't line up. Fix.                        |
 | Slash position                                | Hangs below the staff. Printed charts centre it on the middle line. Fix.                                        |

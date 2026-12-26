@@ -34,10 +34,10 @@ const problems = await page.evaluate((items) => {
     const staff = document.createElement('div');
     box.append(label, staff);
     host.append(box);
-    const [tune] = window.ABCJS.renderAbc(staff, abc, {
+    const [tune] = window.ABCJS.renderAbc(staff, `%%barnumbers 0\n${abc}`, {
       staffwidth: 700,
       paddingtop: 0,
-      paddingbottom: 0,
+      paddingbottom: 12,
       paddingleft: 0,
       paddingright: 0,
       responsive: 'resize',
