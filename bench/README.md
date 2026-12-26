@@ -23,7 +23,9 @@ click. Only this set can pass gate 1. Its reports hold scores, not audio.
 
 The command lists keys with no recording, and the report says how many lines
 were scored. A take made away from the click's clock, such as a phone at an amp,
-is moved by one constant shift before scoring, and the report says by how much.
+is moved by one constant shift before scoring, and the report says by how much. If
+its start can't be found, it is not scored and the report names it. Keep the
+count-in on every take.
 
 The five full-song excerpts are not wired in yet: their tempo and answer keys
 come with the recordings.
@@ -70,7 +72,7 @@ Known flaws:
 | Taps, minutes       | edits with the planned buttons, and an estimated time    |
 
 Minutes assume 1.2 seconds a tap, 5 seconds for each bar that is wrong or held
-back as slashes, and two listens. A length fix never costs more than four taps.
+back as slashes (plus a tap to open it), and two listens. A length fix never costs more than four taps.
 Slide marks are not charged. Those numbers are guesses until Una is timed. At 2.5 seconds a tap the
 best engine goes from 2.7 to 3.5 minutes, so tap speed decides the result.
 

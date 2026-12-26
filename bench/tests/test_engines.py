@@ -54,10 +54,34 @@ def test_a_take_that_stops_early_shows_no_confident_empty_bars(name):
     assert all(c < 0.8 for c in got.bar_confidence[2:])
 
 
-@pytest.mark.parametrize("late", [0.0, 0.18, 1.3, -0.4])
+@pytest.mark.parametrize("late", [0.0, 0.18, 1.3, 6.0, -0.4, -1.5])
 def test_a_late_take_is_moved_into_line(late):
     line = Line("synthetic", 120, 4, [Note(t, 6, 28 + t % 7) for t in range(0, 180, 6) if t % 48 != 30])
     audio = pluck(line, latency=0.02)
     n = int(abs(late) * SR)
     audio = np.pad(audio, (n, 0)) if late >= 0 else audio[n:]
-    assert abs(alignment(audio, SR, line) - late) < 0.03
+    shift, certain = alignment(audio, SR, line)
+    assert certain
+    assert abs(shift - late) < 0.03
+
+
+def test_a_take_that_does_not_fit_its_key_is_not_placed():
+    played = Line("synthetic", 120, 4, [Note(t, 6, 30) for t in range(0, 180, 9)])
+    key = Line("synthetic", 97, 4, [Note(t, 12, 30) for t in (0, 21, 27, 60, 75, 99, 120, 141)])
+    assert not alignment(pluck(played), SR, key)[1]
+
+
+def test_an_even_line_from_a_shared_clock_is_left_where_it_is():
+    line = Line("synthetic", 120, 4, [Note(t, 12, 30) for t in range(0, 180, 12)])
+    assert alignment(pluck(line, latency=0.02), SR, line) == (0.0, True)
+
+
+@pytest.mark.parametrize("offbeat", [6, 7, 8])
+def test_a_shuffle_is_placed_however_hard_it_swings(offbeat):
+    ticks = [b * 12 + o for b in range(15) for o in (0, 8)]
+    key = Line("synthetic", 110, 4, [Note(t, 4, 28 + (t // 4) % 7) for t in ticks], swing=True)
+    played = [Note(t - 8 + offbeat if t % 12 == 8 else t, 4, 28 + (t // 4) % 7) for t in ticks]
+    audio = np.pad(pluck(Line("synthetic", 110, 4, played), latency=0.02), (SR, 0))
+    shift, certain = alignment(audio, SR, key, one_clock=False)
+    assert certain
+    assert abs(shift - 1.0) < 0.05

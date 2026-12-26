@@ -110,16 +110,21 @@ def my_jobs() -> list[tuple]:
     return jobs
 
 
-ENVELOPE_LAG = 0.035  # the onset curve peaks this long after the pluck
+ONSET_LAG = 0.022  # the onset detector reports this long after the pluck
 USUAL_LATENCY = 0.02  # leave the engines the small delay they expect
+NEAR = 0.05
 
 
-def alignment(audio, sr: int, line) -> float:
-    """Seconds by which a whole take is late against its key; 0 when the engines can cope alone.
+def alignment(audio, sr: int, line, one_clock: bool = True) -> tuple[float, bool]:
+    """Seconds to cut from a take so its first click is at zero, and whether that is certain.
 
     In the app one clock drives click and recorder. A phone in front of an amp
     has no such clock, so one constant shift per take is measured here. It moves
-    the audio only; no note timing reaches the engines.
+    the audio only; no note timing reaches the engines. A position is scored on
+    written notes that are heard and on heard notes that are written. Even
+    quarters fit almost as well one beat along, so pitch (any octave) decides.
+    `one_clock` is a take exported from bar 1 of a DAW: if it fits where it
+    already sits about as well as anywhere, it is left there.
     """
     import librosa
     import numpy as np
@@ -129,21 +134,53 @@ def alignment(audio, sr: int, line) -> float:
     from .grid import Click
 
     if nothing_played(audio, sr):
-        return 0.0
+        return 0.0, True  # nothing to place; the engines will show slashes
     y = librosa.resample(np.asarray(audio, dtype=np.float32), orig_sr=sr, target_sr=simple.SR)
-    env = librosa.onset.onset_strength(y=y, sr=simple.SR, hop_length=simple.HOP, n_mels=64, fmax=6000)
-    env = np.minimum(env / (np.percentile(env, 99) + 1e-9), 1.0)
-    click, fps = Click(line.bpm, line.bars), simple.SR / simple.HOP
-    want = np.array([click.start + n.start * click.tick for n in line.notes if not n.slide])
-    shifts = np.arange(-1.0, 3.0, 0.005)
-    fit = []
-    for shift in shifts:
-        at = np.round((want + shift) * fps).astype(int)
-        ok = (at >= 1) & (at < len(env) - 1)
-        near = np.maximum(np.maximum(env[at[ok] - 1], env[at[ok]]), env[at[ok] + 1])
-        fit.append(near.sum() / len(want) - 0.02 * abs(shift))
-    late = float(shifts[int(np.argmax(fit))]) - ENVELOPE_LAG
-    return 0.0 if -0.01 <= late <= 0.06 else late - USUAL_LATENCY
+    heard = simple.onsets(y)[0] - ONSET_LAG
+    if len(heard) < 4:
+        return 0.0, False
+    midi = simple.track_swift(y)[0]
+    sounding = np.full(len(heard), np.nan)
+    for i, t in enumerate(heard):
+        stop = min(t + 0.25, heard[i + 1] if i + 1 < len(heard) else np.inf)
+        part = midi[int((t + 0.04) * simple.SR / simple.HOP) : int(stop * simple.SR / simple.HOP) + 1]
+        if np.isfinite(part).any():
+            sounding[i] = np.nanmedian(part)
+    click = Click(line.bpm, line.bars)
+    plucked = [n for n in line.notes if not n.slide]
+    ticks = np.array([float(n.start) for n in plucked])
+    # How hard a shuffle swings is the player's choice, so try straight to triplet.
+    offbeats = (6.0, 7.0, 8.0) if line.swing else (8.0,)
+    feels = [click.start + click.tick * np.where(ticks % 12 == 8, ticks - 8 + o, ticks) for o in offbeats]
+    written = np.array([n.pitch for n in plucked])
+
+    def nearest(want: np.ndarray, shift: float) -> tuple[np.ndarray, np.ndarray]:
+        at = np.searchsorted(heard, want + shift)
+        after, before = np.minimum(at, len(heard) - 1), np.maximum(at - 1, 0)
+        closer = np.abs(heard[after] - want - shift) < np.abs(heard[before] - want - shift)
+        i = np.where(closer, after, before)
+        return heard[i] - want - shift, i
+
+    shifts = np.arange(-click.start, max(3.0, len(y) / simple.SR - click.start), 0.01)
+    timing, fit = np.zeros((2, len(feels), len(shifts)))
+    for f, want in enumerate(feels):
+        for k, shift in enumerate(shifts):
+            gap, i = nearest(want, shift)
+            near = np.maximum(0, 1 - (np.abs(gap) / NEAR) ** 2)
+            off = np.abs((sounding[i] - written + 6) % 12 - 6)
+            timing[f, k] = 2 * near.sum() / (len(want) + len(heard))
+            fit[f, k] = 2 * (near * np.where(off < 0.7, 1.0, 0.5)).sum() / (len(want) + len(heard))
+    feel = int(np.argmax(fit.max(axis=1)))
+    timing, fit = timing[feel], fit[feel]
+    top = int(np.argmax(fit))
+    usual = (shifts > -0.015) & (shifts < 0.065)
+    if one_clock and timing[usual].max() > 0.5 and fit[usual].max() > fit[top] - 0.03:
+        return 0.0, True
+    rival = fit[np.abs(shifts - shifts[top]) > 0.08].max()
+    certain = bool(timing[top] > 0.5 and fit[top] - rival > 0.02)
+    g = nearest(feels[feel], shifts[top])[0]
+    late = float(shifts[top] + np.median(g[np.abs(g) < NEAR]))
+    return (0.0 if -0.01 <= late <= 0.06 else late - USUAL_LATENCY), certain
 
 
 def _run_one(job: tuple) -> list[dict]:
@@ -178,7 +215,10 @@ def _run_one(job: tuple) -> list[dict]:
         condition = "mic" if wav.stem.endswith("-mic") else "cable"
     shift = 0.0
     if kind == "mine":
-        shift = alignment(audio, sr, line)
+        shift, certain = alignment(audio, sr, line, one_clock=condition != "mic")
+        if not certain:
+            print(f"NOT SCORED {name}: could not tell where the count-in starts", file=sys.stderr)
+            return []
         n = int(abs(shift) * sr)
         audio = audio[n:] if shift > 0 else np.pad(audio, (n, 0))
         if len(audio) / sr < Click(line.bpm, line.bars).end - 60 / line.bpm:
@@ -336,6 +376,12 @@ def main() -> None:
     if args.set == "mine":
         keys = {j[1][1].stem for j in jobs}
         expected = f"{len(jobs)} clips, {len(keys)} of {len(list(KEYS.glob('*.abc')))} lines"
+        scored = {r["clip"] for r in rows}
+        lost = [j[1][0].stem for j in jobs if j[1][0].stem not in scored]
+        if lost:
+            expected += f", {len(lost)} not scored because their start could not be found: {', '.join(lost)}"
+        if not rows:
+            raise SystemExit("nothing could be scored")
     path = write_report(args.set, rows, args.label, expected)
     print(path.read_text(encoding="utf-8"))
     print(f"Saved {path} and added to {RESULTS / 'SCOREBOARD.md'}")
