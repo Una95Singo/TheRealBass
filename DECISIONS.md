@@ -3,6 +3,24 @@
 Calls made while building, newest first. Anything that touches the product
 thesis (PLAN.md §1) is a question for Una, not an entry here.
 
+## 2026-12-26 — The Real Bass: kickoff
+
+Calls made under Una's December brief. **For Una to review** at the gate.
+
+- **The note-for-note ban is lifted for the player's own copy.** The December
+  brief asks for a bass line as a layer on the gig chart. Sharing those lines is
+  still off, and needs legal advice first.
+- **Twelve lines written for this test**, in `gate1/keys`. Song riffs would put
+  copyrighted lines in a public repo, and a model may already know them.
+- **ABC is the answer-key format.** One file prints the page Una reads and
+  scores the recording, so the two can't disagree.
+- **No answer key is drafted by an engine under test.** That would favour the
+  engine. Una hand-writes import excerpt 1 with a stopwatch, which also sets the
+  baseline time. The other four are drafted without those engines, then
+  corrected by Una.
+- **Native or embedded chart renderer is left to gate 2.** The current one is
+  web code. Nothing in gate 1 depends on the answer.
+
 ## 2026-09-28 — Phase 1: renderer
 
 - **`%%barsperstaff` is out of the dialect.** The reference used it, but with it
