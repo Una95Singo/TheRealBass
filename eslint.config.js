@@ -7,6 +7,7 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     ignores: [
+      'bench/**',
       '**/dist/**',
       '**/node_modules/**',
       '**/.wrangler/**',
