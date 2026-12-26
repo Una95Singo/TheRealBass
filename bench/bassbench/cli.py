@@ -134,7 +134,7 @@ def alignment(audio, sr: int, line, one_clock: bool = True) -> tuple[float, bool
     from .grid import Click
 
     if nothing_played(audio, sr):
-        return 0.0, True  # nothing to place; the engines will show slashes
+        return 0.0, False  # nothing to place
     y = librosa.resample(np.asarray(audio, dtype=np.float32), orig_sr=sr, target_sr=simple.SR)
     heard = simple.onsets(y)[0] - ONSET_LAG
     if len(heard) < 4:
@@ -217,8 +217,10 @@ def _run_one(job: tuple) -> list[dict]:
     if kind == "mine":
         shift, certain = alignment(audio, sr, line, one_clock=condition != "mic")
         if not certain:
-            print(f"NOT SCORED {name}: could not tell where the count-in starts", file=sys.stderr)
+            print(f"NOT SCORED {name}: nothing was heard, or its start could not be found", file=sys.stderr)
             return []
+        if shift and condition != "mic":
+            print(f"MOVED {name} by {-shift:+.2f} s: trimmed file, or a late entry? Listen before counting it", file=sys.stderr)
         n = int(abs(shift) * sr)
         audio = audio[n:] if shift > 0 else np.pad(audio, (n, 0))
         if len(audio) / sr < Click(line.bpm, line.bars).end - 60 / line.bpm:
@@ -379,7 +381,7 @@ def main() -> None:
         scored = {r["clip"] for r in rows}
         lost = [j[1][0].stem for j in jobs if j[1][0].stem not in scored]
         if lost:
-            expected += f", {len(lost)} not scored because their start could not be found: {', '.join(lost)}"
+            expected += f", {len(lost)} not scored because nothing was heard or their start could not be found: {', '.join(lost)}"
         if not rows:
             raise SystemExit("nothing could be scored")
     path = write_report(args.set, rows, args.label, expected)

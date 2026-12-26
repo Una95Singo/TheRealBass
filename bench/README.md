@@ -24,8 +24,8 @@ click. Only this set can pass gate 1. Its reports hold scores, not audio.
 The command lists keys with no recording, and the report says how many lines
 were scored. A take made away from the click's clock, such as a phone at an amp,
 is moved by one constant shift before scoring, and the report says by how much. If
-its start can't be found, it is not scored and the report names it. Keep the
-count-in on every take.
+nothing is heard or its start can't be found, it is not scored and the report names it. Keep the
+count-in on every take, and start and stop a phone close to the playing.
 
 The five full-song excerpts are not wired in yet: their tempo and answer keys
 come with the recordings.

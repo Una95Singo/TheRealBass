@@ -85,3 +85,8 @@ def test_a_shuffle_is_placed_however_hard_it_swings(offbeat):
     shift, certain = alignment(audio, SR, key, one_clock=False)
     assert certain
     assert abs(shift - 1.0) < 0.05
+
+
+def test_a_silent_take_is_not_placed():
+    line = Line("synthetic", 120, 4, [Note(t, 12, 30) for t in range(0, 180, 12)])
+    assert not alignment(np.zeros(8 * SR, dtype=np.float32), SR, line)[1]
