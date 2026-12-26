@@ -72,7 +72,7 @@ Known flaws:
 Minutes assume 1.2 seconds a tap, 5 seconds for each bar that is wrong or held
 back as slashes, and two listens. A length fix never costs more than four taps.
 Slide marks are not charged. Those numbers are guesses until Una is timed. At 2.5 seconds a tap the
-best engine goes from 2.4 to 3.1 minutes, so tap speed decides the result.
+best engine goes from 2.7 to 3.5 minutes, so tap speed decides the result.
 
 ## Engines
 
