@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "name": "02-eighths.darkblack.loud",
+      "line": "02-eighths",
+      "bass": "darkblack",
+      "condition": "loud",
+      "seed": 9000,
+      "key_sha256": "095d5bdd03f93997",
+      "audio_crc": "2609c026"
+    },
+    {
+      "name": "02-eighths.babyblue.quiet",
+      "line": "02-eighths",
+      "bass": "babyblue",
+      "condition": "quiet",
+      "seed": 9001,
+      "key_sha256": "095d5bdd03f93997",
+      "audio_crc": "b2bbee0c"
+    },
+    {
+      "name": "02-eighths.fashionbass.loud",
+      "line": "02-eighths",
+      "bass": "fashionbass",
+      "condition": "loud",
+      "seed": 9002,
+      "key_sha256": "095d5bdd03f93997",
+      "audio_crc": "083d83c3"
+    },
+    {
+      "name": "04-shuffle.darkblack.quiet",
+      "line": "04-shuffle",
+      "bass": "darkblack",
+      "condition": "quiet",
+      "seed": 9010,
+      "key_sha256": "262380d06b244eb1",
+      "audio_crc": "6e789811"
+    },
+    {
+      "name": "04-shuffle.babyblue.loud",
+      "line": "04-shuffle",
+      "bass": "babyblue",
+      "condition": "loud",
+      "seed": 9011,
+      "key_sha256": "262380d06b244eb1",
+      "audio_crc": "c6d4f9d7"
+    },
+    {
+      "name": "04-shuffle.fashionbass.quiet",
+      "line": "04-shuffle",
+      "bass": "fashionbass",
+      "condition": "quiet",
+      "seed": 9012,
+      "key_sha256": "262380d06b244eb1",
+      "audio_crc": "479e2e7a"
+    },
+    {
+      "name": "12-syncopation.darkblack.loud",
+      "line": "12-syncopation",
+      "bass": "darkblack",
+      "condition": "loud",
+      "seed": 9020,
+      "key_sha256": "cc056d8d0f5cfcd4",
+      "audio_crc": "ded37fb0"
+    },
+    {
+      "name": "12-syncopation.babyblue.quiet",
+      "line": "12-syncopation",
+      "bass": "babyblue",
+      "condition": "quiet",
+      "seed": 9021,
+      "key_sha256": "cc056d8d0f5cfcd4",
+      "audio_crc": "b2a765bc"
+    },
+    {
+      "name": "12-syncopation.fashionbass.loud",
+      "line": "12-syncopation",
+      "bass": "fashionbass",
+      "condition": "loud",
+      "seed": 9022,
+      "key_sha256": "cc056d8d0f5cfcd4",
+      "audio_crc": "1c2a16fa"
+    },
+    {
+      "name": "13-groove-16-bars.darkblack.quiet",
+      "line": "13-groove-16-bars",
+      "bass": "darkblack",
+      "condition": "quiet",
+      "seed": 9030,
+      "key_sha256": "46da3e9c11f0a825",
+      "audio_crc": "3a77510c"
+    },
+    {
+      "name": "13-groove-16-bars.babyblue.loud",
+      "line": "13-groove-16-bars",
+      "bass": "babyblue",
+      "condition": "loud",
+      "seed": 9031,
+      "key_sha256": "46da3e9c11f0a825",
+      "audio_crc": "584fee9a"
+    },
+    {
+      "name": "13-groove-16-bars.fashionbass.quiet",
+      "line": "13-groove-16-bars",
+      "bass": "fashionbass",
+      "condition": "quiet",
+      "seed": 9032,
+      "key_sha256": "46da3e9c11f0a825",
+      "audio_crc": "2fad03ea"
+    },
+    {
+      "name": "14-ballad-16-bars.darkblack.loud",
+      "line": "14-ballad-16-bars",
+      "bass": "darkblack",
+      "condition": "loud",
+      "seed": 9040,
+      "key_sha256": "f5159e7b9b04573d",
+      "audio_crc": "f9bfea11"
+    },
+    {
+      "name": "14-ballad-16-bars.babyblue.quiet",
+      "line": "14-ballad-16-bars",
+      "bass": "babyblue",
+      "condition": "quiet",
+      "seed": 9041,
+      "key_sha256": "f5159e7b9b04573d",
+      "audio_crc": "252502a8"
+    },
+    {
+      "name": "14-ballad-16-bars.fashionbass.loud",
+      "line": "14-ballad-16-bars",
+      "bass": "fashionbass",
+      "condition": "loud",
+      "seed": 9042,
+      "key_sha256": "f5159e7b9b04573d",
+      "audio_crc": "072f81ef"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+X:1
+T:groove 16 bars
+C:The Real Bass test line, original
+M:4/4
+L:1/16
+Q:1/4=102
+K:Am clef=bass
+A,,3 !style=x!A,, A,,2 G, A, z2 E, G, A,,2 C,2 | D,3 !style=x!A,, D,2 C D z2 A, C D,2 E,2 | A,,3 !style=x!A,, A,,2 G, A, z2 E, G, A,,2 G,,2 | F,,3 F,, z2 C,2 G,,3 G,, z2 B,,2 |
+A,,3 !style=x!A,, A,,2 G, A, z2 E, G, A,,2 C,2 | D,3 !style=x!A,, D,2 C D z2 A, C D,2 E,2 | F,2 F, F, z2 E,2 D,2 D, D, z2 C,2 | B,,2 z B,, E,,2 G,,2 A,,4 z4 |
+C,4- C, C, G,2 E,2 C,2 G,,4 | G,,4- G,, G,, D,2 B,,2 G,,2 D,4 | A,,4- A,, A,, E,2 C,2 A,,2 E,4 | F,,4- F,, F,, C,2 A,,2 F,,2 C,4 |
+D,2 !style=x!A,, D, F,2 A,2 D2 C A, F,2 D,2 | E,2 !style=x!A,, E, ^G,2 B,2 D2 B, ^G, E,2 D,2 | C,2 B,,2 A,,2 G,,2 F,,2 F,, F,, G,,2 G,, G,, | A,,3 E, G,2 A,2 A,,8 |]
