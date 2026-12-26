@@ -54,6 +54,16 @@ def fit_grid(times: np.ndarray, weights: np.ndarray, click: Click) -> tuple[floa
     return best[1], best[2]
 
 
+# An empty bar is never printed as a confident rest: silence is also what a
+# stopped take, a dead cable or a missed note sounds like.
+EMPTY_BAR_CONFIDENCE = 0.5
+
+
+def doubt_empty_bars(conf: list[float], notes: list[Note]) -> list[float]:
+    played = {b for n in notes for b in range(n.start // TPBAR, (n.end - 1) // TPBAR + 1)}
+    return [c if b in played else min(c, EMPTY_BAR_CONFIDENCE) for b, c in enumerate(conf)]
+
+
 def snap_events(
     events: list[tuple[float, float, int, bool, float]], click: Click
 ) -> tuple[list[Note], list[float], dict]:
@@ -66,14 +76,14 @@ def snap_events(
     lat, step = fit_grid(times, weights, click)
     width = step * click.tick
     slots: dict[int, tuple] = {}
-    miss = [0.0] * click.bars
+    miss: list[float | None] = [None] * click.bars
     for on, off, midi, ghost, strength in events:
         pos = (on - click.start - lat) / width
         k = int(round(pos))
         if not 0 <= k * step < click.bars * TPBAR:
             continue
         bar = k * step // TPBAR
-        miss[bar] = max(miss[bar], abs(pos - k))
+        miss[bar] = max(miss[bar] or 0.0, abs(pos - k))
         if k not in slots or strength > slots[k][3]:
             slots[k] = (off, midi, ghost, strength)
     keys = sorted(slots)
@@ -84,8 +94,9 @@ def snap_events(
         end = int(np.ceil((off - click.start - lat) / width - 0.35))
         end = min(max(end, k + 1), nxt)
         notes.append(Note(k * step, close_gap(k, end, nxt, step), midi, ghost))
-    conf = [max(0.0, 1.0 - 2.0 * m) for m in miss]
-    return notes, conf, {"latency": lat, "step": step}
+    # A bar with no onset gives these engines nothing to be sure about.
+    conf = [EMPTY_BAR_CONFIDENCE if m is None else max(0.0, 1.0 - 2.0 * m) for m in miss]
+    return notes, doubt_empty_bars(conf, notes), {"latency": lat, "step": step}
 
 
 def close_gap(k: int, end: int, nxt: int, step: int) -> int:

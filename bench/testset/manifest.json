@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": [
     {
       "name": "01-quarters.darkblack.cable",
@@ -278,7 +278,7 @@
       "condition": "cable",
       "seed": 7060,
       "key_sha256": "5d0a216dc80555e9",
-      "audio_crc": "0c746f96"
+      "audio_crc": "860f9901"
     },
     {
       "name": "07-slides.babyblue.cable",
@@ -287,7 +287,7 @@
       "condition": "cable",
       "seed": 7061,
       "key_sha256": "5d0a216dc80555e9",
-      "audio_crc": "229134b5"
+      "audio_crc": "770ba796"
     },
     {
       "name": "07-slides.fashionbass.cable",
@@ -296,7 +296,7 @@
       "condition": "cable",
       "seed": 7062,
       "key_sha256": "5d0a216dc80555e9",
-      "audio_crc": "81e4e83a"
+      "audio_crc": "18923213"
     },
     {
       "name": "07-slides.darkblack.mic",
@@ -305,7 +305,7 @@
       "condition": "mic",
       "seed": 7065,
       "key_sha256": "5d0a216dc80555e9",
-      "audio_crc": "00a445e1"
+      "audio_crc": "c9631647"
     },
     {
       "name": "07-slides.babyblue.loose",
@@ -314,7 +314,7 @@
       "condition": "loose",
       "seed": 7066,
       "key_sha256": "5d0a216dc80555e9",
-      "audio_crc": "3da73b5b"
+      "audio_crc": "93b597ef"
     },
     {
       "name": "08-ghosts.darkblack.cable",
@@ -593,7 +593,7 @@
       "condition": "cable",
       "seed": 7130,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "6d696c55"
+      "audio_crc": "6462e296"
     },
     {
       "name": "14-ballad-16-bars.babyblue.cable",
@@ -602,7 +602,7 @@
       "condition": "cable",
       "seed": 7131,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "9e1dd233"
+      "audio_crc": "d26d9fde"
     },
     {
       "name": "14-ballad-16-bars.fashionbass.cable",
@@ -611,7 +611,7 @@
       "condition": "cable",
       "seed": 7132,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "7447a4fe"
+      "audio_crc": "63cc6dab"
     },
     {
       "name": "14-ballad-16-bars.babyblue.mic",
@@ -620,7 +620,7 @@
       "condition": "mic",
       "seed": 7135,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "fecd3075"
+      "audio_crc": "23777147"
     },
     {
       "name": "14-ballad-16-bars.fashionbass.loose",
@@ -629,7 +629,7 @@
       "condition": "loose",
       "seed": 7136,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "d0b8ca57"
+      "audio_crc": "eaaeb3c8"
     }
   ]
 }

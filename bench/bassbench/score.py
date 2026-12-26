@@ -15,7 +15,7 @@ from .notation import TICKS_PER_16TH, TPBAR, Line, Note, Transcription
 
 # How long a correction takes. These are assumptions until Una is timed.
 SECONDS_PER_TAP = 1.2
-SECONDS_PER_WRONG_BAR = 5.0  # spot it, open it, loop it
+SECONDS_PER_WRONG_BAR = 5.0  # spot it, open it, loop it. Also charged to check a bar held back as slashes
 LISTENS = 2  # play the line through once to find faults, once to check
 CONFIDENT = 0.8  # bars at or above this are shown as notes, below as slashes
 
@@ -84,6 +84,8 @@ def bar_taps(ref: list[Note], est: list[Note]) -> int:
     """Taps to turn the drafted bar into the written one with the planned buttons."""
     taps = 0
     left = {n.start: n for n in est}
+    if len(left) != len(est):
+        raise ValueError("an engine returned two notes at one position; a bass line has one")
     missing = []
     for r in ref:
         e = left.pop(r.start, None)
@@ -100,7 +102,7 @@ def bar_taps(ref: list[Note], est: list[Note]) -> int:
         near = [s for s in left if abs(s - r.start) <= TICKS_PER_16TH + 1]
         if near:
             e = left.pop(min(near, key=lambda s: abs(s - r.start)))
-            taps += 2 + (0 if r.ghost else _pitch_taps(e.pitch, r.pitch))
+            taps += 2 + _length_taps(r.dur - e.dur) + (0 if r.ghost else _pitch_taps(e.pitch, r.pitch))
         else:
             # Split a neighbour, then pitch the new note from it.
             before = [n for n in ref if n.start < r.start and not n.ghost]
@@ -112,7 +114,19 @@ def _bar_key(notes: list[Note], bar: int) -> tuple:
     return tuple((n.start - bar * TPBAR, n.dur, -1 if n.ghost else n.pitch, n.ghost) for n in notes)
 
 
+def _as_swing(notes: list[Note]) -> list[Note]:
+    """Under a swing heading, plain eighths and long-short triplets are the same music.
+
+    Light swing sits nearer the straight grid, and an engine that writes it as
+    eighths is right.
+    """
+    move = lambda t: t + 2 if t % 12 == 6 else t  # noqa: E731
+    return [Note(move(n.start), move(n.end) - move(n.start), n.pitch, n.ghost, n.slide) for n in notes]
+
+
 def score(line: Line, got: Transcription) -> Score:
+    if line.swing and not any(n.start % 12 in (4, 8) for n in got.notes):
+        got = Transcription(_as_swing(got.notes), got.bar_confidence, got.info)
     # A connected slide is not plucked, so finding it is reported on its own.
     slides = {n.start for n in line.notes if n.slide}
     s = Score(ref=len(line.notes) - len(slides), bars=line.bars)
@@ -147,13 +161,14 @@ def score(line: Line, got: Transcription) -> Score:
         if want in seen:
             taps = min(taps, 2)  # "copy bar" from the one already fixed
         seen.add(want)
+        taps += not shown  # accept or open the held-back draft
         s.bars_right += right
         s.bars_shown += shown
         s.bars_shown_wrong += shown and not right
         s.bars_shown_wrong_rhythm += shown and not rhythm
         s.taps += taps
         s.seconds += LISTENS * 240.0 / line.bpm + taps * SECONDS_PER_TAP
-        s.seconds += 0.0 if right else SECONDS_PER_WRONG_BAR
+        s.seconds += 0.0 if right and shown else SECONDS_PER_WRONG_BAR
         s.bar_right.append(bool(right))
         s.bar_confidence.append(float(conf))
     return s

@@ -21,6 +21,10 @@ Put the WAVs in `bench/private/`, which git ignores, named after their key in
 `gate1/keys/`. A second take by mic ends in `-mic`. Time zero must be the first
 click. Only this set can pass gate 1. Its reports hold scores, not audio.
 
+The command lists keys with no recording, and the report says how many lines
+were scored. A take made away from the click's clock, such as a phone at an amp,
+is moved by one constant shift before scoring, and the report says by how much.
+
 The five full-song excerpts are not wired in yet: their tempo and answer keys
 come with the recordings.
 
@@ -40,9 +44,17 @@ Both are frozen. A changed key or a render that does not match its checksum
 stops the run. Engines are built on three other basses and random lines, and
 `tests/test_split.py` guards that split.
 
-Known flaw: the lowest notes of `fashionbass` start up to 0.6 of a semitone
-sharp because its strings are tuned down. Some of its pitch errors are the
-sample's fault. It stays in, since a slack low B can do the same.
+These are version 2. Version 1 cut upward slides short; its results are in
+`results/v1/`.
+
+Known flaws:
+
+- The lowest notes of `fashionbass` start up to about 0.75 of a semitone sharp
+  because its strings are tuned down. Nearly nine in ten of its pitch errors are
+  exactly one semitone high, so most are probably the sample's fault. It stays
+  in, since a slack low B can do the same.
+- Each line's mic and loose clips use one bass each, and the import set reuses
+  the same lines and basses. Read the breakdowns as hints.
 
 ## What is measured
 
@@ -52,13 +64,14 @@ sample's fault. It stays in, since a slack low B can do the same.
 | Pitch               | of those, right note name                                |
 | Octave              | of those, right octave                                   |
 | Duration            | right written length                                     |
-| Bars right          | bars needing no edit at all                              |
+| Bars right          | bars with every position, length, pitch and ghost right  |
 | Bars shown          | bars confident enough to print as notes, not slashes     |
 | Shown, wrong rhythm | of those, bars whose rhythm is wrong. Lower is better    |
 | Taps, minutes       | edits with the planned buttons, and an estimated time    |
 
-Minutes assume 1.2 seconds a tap, 5 seconds to find each wrong bar, and two
-listens. Those numbers are guesses until Una is timed. At 2.5 seconds a tap the
+Minutes assume 1.2 seconds a tap, 5 seconds for each bar that is wrong or held
+back as slashes, and two listens. A length fix never costs more than four taps.
+Slide marks are not charged. Those numbers are guesses until Una is timed. At 2.5 seconds a tap the
 best engine goes from 2.4 to 3.1 minutes, so tap speed decides the result.
 
 ## Engines

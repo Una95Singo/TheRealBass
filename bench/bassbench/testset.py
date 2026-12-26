@@ -67,7 +67,7 @@ def freeze(kind: str) -> None:
                 "audio_crc": fingerprint(_make(kind, spec).audio),
             }
         )
-    manifest.write_text(json.dumps({"version": 1, "clips": clips}, indent=2) + "\n")
+    manifest.write_text(json.dumps({"version": 2, "clips": clips}, indent=2) + "\n")
 
 
 def specs(kind: str) -> list[tuple[ClipSpec, str, str]]:

@@ -1,3 +1,5 @@
+import pytest
+
 from bassbench.notation import TPBAR, Line, Note, Transcription
 from bassbench.score import bar_taps, score
 
@@ -55,3 +57,20 @@ def test_taps():
 def test_copy_bar_caps_the_cost_of_a_repeat():
     ref = REF + [Note(n.start + TPBAR, n.dur, n.pitch) for n in REF]
     assert judge([], ref=ref, bars=2).taps == bar_taps(REF, []) + 2
+
+
+def test_a_bar_held_back_costs_time_even_when_right():
+    assert judge(REF, 0.2).seconds > judge(REF, 0.9).seconds
+    assert judge(REF, 0.2).taps == 1
+
+
+def test_two_notes_at_once_are_refused():
+    with pytest.raises(ValueError):
+        judge([*REF, Note(0, 6, 40), Note(24, 6, 40)])
+
+
+def test_light_swing_written_as_eighths_is_right():
+    ref = [Note(0, 8, 28), Note(8, 4, 28), Note(12, 36, 31)]
+    line = Line("t", 110, 1, ref, swing=True)
+    for est in (ref, [Note(0, 6, 28), Note(6, 6, 28), Note(12, 36, 31)]):
+        assert score(line, Transcription(est, [1.0])).bars_right == 1

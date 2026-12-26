@@ -119,7 +119,9 @@ def perform(line: Line, bass: str, condition: str, seed: int) -> tuple[np.ndarra
             gap = min(float(rng.uniform(0.0, 0.22)) * last.dur * tick, 0.09)
             end = onsets[nxt] - (gap if rng.random() < 0.7 else 0.0)
         end = max(end, t0 + 0.04)
-        x = _note_audio(bass, first, end - t0 + 0.05, rng)
+        # Sliding up reads the recording faster, so take enough of it to last.
+        reach = max([line.notes[j].pitch - first.pitch for j in group] + [0])
+        x = _note_audio(bass, first, (end - t0 + 0.05) * 2 ** (reach / 12), rng)
         for j in group[1:]:
             step = line.notes[j].pitch - line.notes[j - 1].pitch
             x = _glide(x, int((onsets[j] - t0) * SR), step, min(0.12, 0.03 + 0.02 * abs(step)))

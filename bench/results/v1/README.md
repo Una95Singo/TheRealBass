@@ -1,6 +1,8 @@
-# Gate 1 scoreboard
+# Superseded: version 1 of the test sets
 
-One row per engine per run, newest last. Written by `uv run bassbench`.
+Kept for the record. Review found that upward slides were cut short in these
+clips and that bars held back as slashes cost nothing in the time estimate.
+Both are fixed in version 2, so do not compare these rows with later ones.
 
 | Date | Set | Engine | Onset | Pitch | Octave | Duration | Bars right | Bars shown | Shown, wrong rhythm | Taps per 16 bars | Est. min to fix 16 bars | Detail |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

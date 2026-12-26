@@ -99,7 +99,7 @@ def load(js: list) -> list:
 
 
 def main() -> None:
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 18
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 16
     items = load(jobs(n, 20000))
     conf = load(jobs(6, 60000))
     fused.WEIGHTS.write_text(json.dumps(train(items, conf)) + "\n")

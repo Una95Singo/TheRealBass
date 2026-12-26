@@ -40,6 +40,7 @@ COLUMNS = [
     ("bars_right", "Bars right"),
     ("bars_shown", "Bars shown"),
     ("shown_wrong_rhythm", "Shown, wrong rhythm"),
+    ("shown_wrong", "Shown, any error"),
 ]
 
 
@@ -92,16 +93,57 @@ def frozen_jobs(kind: str) -> list[tuple]:
 
 
 def my_jobs() -> list[tuple]:
-    jobs = []
-    for wav in sorted(PRIVATE.glob("*.wav")):
+    jobs, played = [], set()
+    files = sorted(PRIVATE.iterdir()) if PRIVATE.exists() else []
+    for wav in files:
         key = KEYS / (re.sub(r"-mic$", "", wav.stem) + ".abc")
-        if key.exists():
+        if wav.suffix.lower() == ".wav" and key.exists():
             jobs.append(("mine", (wav, key)))
-        else:
-            print(f"skipped {wav.name}: no answer key {key.name}", file=sys.stderr)
+            played.add(key.stem)
+        elif not wav.name.startswith("."):
+            print(f"SKIPPED {wav.name}: needs to be a WAV named after a key in {KEYS}", file=sys.stderr)
+    for key in sorted(KEYS.glob("*.abc")):
+        if key.stem not in played:
+            print(f"MISSING {key.stem}.wav", file=sys.stderr)
     if not jobs:
         raise SystemExit(f"no recordings with answer keys in {PRIVATE}")
     return jobs
+
+
+ENVELOPE_LAG = 0.035  # the onset curve peaks this long after the pluck
+USUAL_LATENCY = 0.02  # leave the engines the small delay they expect
+
+
+def alignment(audio, sr: int, line) -> float:
+    """Seconds by which a whole take is late against its key; 0 when the engines can cope alone.
+
+    In the app one clock drives click and recorder. A phone in front of an amp
+    has no such clock, so one constant shift per take is measured here. It moves
+    the audio only; no note timing reaches the engines.
+    """
+    import librosa
+    import numpy as np
+
+    from .engines import simple
+    from .engines.fused import nothing_played
+    from .grid import Click
+
+    if nothing_played(audio, sr):
+        return 0.0
+    y = librosa.resample(np.asarray(audio, dtype=np.float32), orig_sr=sr, target_sr=simple.SR)
+    env = librosa.onset.onset_strength(y=y, sr=simple.SR, hop_length=simple.HOP, n_mels=64, fmax=6000)
+    env = np.minimum(env / (np.percentile(env, 99) + 1e-9), 1.0)
+    click, fps = Click(line.bpm, line.bars), simple.SR / simple.HOP
+    want = np.array([click.start + n.start * click.tick for n in line.notes if not n.slide])
+    shifts = np.arange(-1.0, 3.0, 0.005)
+    fit = []
+    for shift in shifts:
+        at = np.round((want + shift) * fps).astype(int)
+        ok = (at >= 1) & (at < len(env) - 1)
+        near = np.maximum(np.maximum(env[at[ok] - 1], env[at[ok]]), env[at[ok] + 1])
+        fit.append(near.sum() / len(want) - 0.02 * abs(shift))
+    late = float(shifts[int(np.argmax(fit))]) - ENVELOPE_LAG
+    return 0.0 if -0.01 <= late <= 0.06 else late - USUAL_LATENCY
 
 
 def _run_one(job: tuple) -> list[dict]:
@@ -113,13 +155,15 @@ def _run_one(job: tuple) -> list[dict]:
 
     from .grid import Click
     from .score import score
+    from .testset import key_digest
 
     logging.disable(logging.WARNING)
     engines, (kind, what) = job
     if kind != "mine":
-        from .testset import build
+        from .testset import LINES, build
 
         clip = build(kind, *what)
+        key = LINES / f"{what[0].line}.abc"
         audio, sr, line = clip.audio, 44100, clip.line
         name, bass, condition = what[0].name, what[0].bass, what[0].condition
     else:
@@ -132,6 +176,13 @@ def _run_one(job: tuple) -> list[dict]:
         audio, line = np.asarray(x.mean(axis=1)), load_abc(key)
         name, bass = wav.stem, "una"
         condition = "mic" if wav.stem.endswith("-mic") else "cable"
+    shift = 0.0
+    if kind == "mine":
+        shift = alignment(audio, sr, line)
+        n = int(abs(shift) * sr)
+        audio = audio[n:] if shift > 0 else np.pad(audio, (n, 0))
+        if len(audio) / sr < Click(line.bpm, line.bars).end - 60 / line.bpm:
+            print(f"SHORT {name}: the recording stops before bar {line.bars} ends", file=sys.stderr)
     rows = []
     for engine in engines:
         t = time.time()
@@ -144,6 +195,8 @@ def _run_one(job: tuple) -> list[dict]:
                 "line": line.name,
                 "bass": bass,
                 "condition": condition,
+                "shift": round(shift, 3),
+                "key_sha256": key_digest(key),
                 "seconds": round(time.time() - t, 2),
                 "score": score(line, got),
             }
@@ -184,13 +237,13 @@ def table(rows: list[dict], by: str) -> str:
 def commit() -> str:
     try:
         run = lambda *a: subprocess.run(["git", *a], cwd=BENCH, capture_output=True, text=True)  # noqa: E731
-        dirty = run("status", "--porcelain", "--", ".").stdout.strip()
+        dirty = run("status", "--porcelain", "--", ".", ":!results").stdout.strip()
         return run("rev-parse", "--short", "HEAD").stdout.strip() + ("+edits" if dirty else "")
     except OSError:
         return "unknown"
 
 
-def write_report(kind: str, rows: list[dict], label: str) -> Path:
+def write_report(kind: str, rows: list[dict], label: str, expected: str) -> Path:
     today = datetime.date.today().isoformat()
     base = f"{today}-{kind}" + (f"-{label}" if label else "")
     RESULTS.mkdir(exist_ok=True)
@@ -201,12 +254,16 @@ def write_report(kind: str, rows: list[dict], label: str) -> Path:
     best = min(used, key=lambda e: total([r for r in rows if r["engine"] == e]).rates()["minutes_per_16_bars"])
     top = [r for r in rows if r["engine"] == best]
     r = total(top).rates()
+    late = {x["clip"]: x["shift"] for x in rows if x["shift"]}
+    moved = [f"Moved into line with the click: {', '.join(f'{c} by {s:+.2f} s' for c, s in late.items())}.", ""]
+    moved = moved if late else []
     text = [
-        f"# {today}: {kind} set, {len({x['clip'] for x in rows})} clips",
+        f"# {today}: {kind} set, {expected}",
         "",
         f"Code at `{commit()}`. Onset, pitch, octave and duration are judged as notation (see `bench/README.md`).",
         "Minutes are an estimate from counted button taps until Una has been timed.",
         "",
+        *moved,
         table(rows, "engine"),
         "",
         f"## {best} by condition",
@@ -241,16 +298,16 @@ def write_report(kind: str, rows: list[dict], label: str) -> Path:
     if not board.exists():
         board.write_text(
             "# Gate 1 scoreboard\n\nOne row per engine per run, newest last. Written by `uv run bassbench`.\n\n"
-            "| Date | Set | Engine | "
+            "| Date | Set | Clips | Engine | "
             + " | ".join(c for _, c in COLUMNS)
             + " | Taps per 16 bars | Est. min to fix 16 bars | Detail |\n"
-            + "|---" * (len(COLUMNS) + 6)
+            + "|---" * (len(COLUMNS) + 7)
             + "|\n",
             encoding="utf-8",
         )
     with board.open("a", encoding="utf-8") as f:
         for row in table(rows, "engine").splitlines()[2:]:
-            f.write(f"| {today} | {kind} {row} [{stem}]({stem}.md) |\n")
+            f.write(f"| {today} | {kind} | {expected} {row} [{stem}]({stem}.md) |\n")
     return path
 
 
@@ -275,7 +332,11 @@ def main() -> None:
             rows += got
             print(f"\r{i}/{len(jobs)} clips", end="", file=sys.stderr, flush=True)
     print(file=sys.stderr)
-    path = write_report(args.set, rows, args.label)
+    expected = f"{len(jobs)} clips"
+    if args.set == "mine":
+        keys = {j[1][1].stem for j in jobs}
+        expected = f"{len(jobs)} clips, {len(keys)} of {len(list(KEYS.glob('*.abc')))} lines"
+    path = write_report(args.set, rows, args.label, expected)
     print(path.read_text(encoding="utf-8"))
     print(f"Saved {path} and added to {RESULTS / 'SCOREBOARD.md'}")
 

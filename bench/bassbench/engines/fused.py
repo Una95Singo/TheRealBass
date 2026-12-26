@@ -19,7 +19,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from ..grid import STRAIGHT, TRIPLET, Click, fit_grid
+from ..grid import TRIPLET, Click, doubt_empty_bars, fit_grid
 from ..notation import TPBAR, Note, Transcription
 from . import simple
 
@@ -51,6 +51,16 @@ class Evidence:
     @property
     def fps(self) -> float:
         return SR / HOP
+
+
+def nothing_played(audio: np.ndarray, sr: int) -> bool:
+    """Quiet and steady means hiss or hum. Levels are relative later, so it would look like notes."""
+    n = int(0.05 * sr)
+    if len(audio) < 4 * n:
+        return True
+    rms = np.sqrt(np.mean(audio[: len(audio) // n * n].reshape(-1, n) ** 2, axis=1))
+    loud, quiet = np.percentile(rms, [95, 10])
+    return loud < 0.001 or (loud < 0.03 and loud < 3 * quiet)
 
 
 def listen(audio: np.ndarray, sr: int) -> Evidence:
@@ -208,7 +218,11 @@ class FusedEngine:
         self.conf = Net(d["confidence"]) if "confidence" in d else None
 
     def transcribe(self, audio: np.ndarray, sr: int, click: Click) -> Transcription:
-        return self.decode(listen(audio, sr), click)
+        if nothing_played(audio, sr):
+            return Transcription([], [0.0] * click.bars)
+        # Past the end of a short take there is silence, not an echo of its last moment.
+        short = int((click.end + 0.5) * sr) - len(audio)
+        return self.decode(listen(np.pad(audio, (0, max(0, short))), sr), click)
 
     def decode(self, ev: Evidence, click: Click) -> Transcription:
         lat, step = find_grid(ev, click)
@@ -229,6 +243,7 @@ class FusedEngine:
             doubt.append((k * step // TPBAR, min(lead, 2.0), abs(g - 0.5) * 2))
         rows = bar_features(p_on, p_snd, starts, doubt, click.bars, step)
         conf = self.conf(rows).tolist() if self.conf else [0.0] * click.bars
+        conf = doubt_empty_bars(conf, notes)
         info = {"latency": lat, "step": step, "rows": rows}
         return Transcription(notes, conf, info)
 
@@ -255,6 +270,3 @@ def bar_features(p_on, p_snd, starts, doubt, bars: int, step: int) -> np.ndarray
             ]
         )
     return np.array(rows)
-
-
-__all__ = ["FusedEngine", "STRAIGHT"]

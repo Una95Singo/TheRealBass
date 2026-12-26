@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": [
     {
       "name": "02-eighths.darkblack.loud",
@@ -116,7 +116,7 @@
       "condition": "loud",
       "seed": 9040,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "f9bfea11"
+      "audio_crc": "baea1fc0"
     },
     {
       "name": "14-ballad-16-bars.babyblue.quiet",
@@ -125,7 +125,7 @@
       "condition": "quiet",
       "seed": 9041,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "252502a8"
+      "audio_crc": "195ab169"
     },
     {
       "name": "14-ballad-16-bars.fashionbass.loud",
@@ -134,7 +134,7 @@
       "condition": "loud",
       "seed": 9042,
       "key_sha256": "f5159e7b9b04573d",
-      "audio_crc": "072f81ef"
+      "audio_crc": "d928fe8d"
     }
   ]
 }

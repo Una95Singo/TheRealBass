@@ -18,7 +18,14 @@ Calls made under Una's December brief. **For Una to review** at the gate.
   notation, so a note 40 ms late but written correctly is right.
 - **The play-it-in test was looked at twice.** After the first run showed bars
   marked confident too often, confidence was retrained on practice basses only.
-  Accuracy did not improve. Both runs are on the scoreboard.
+  Accuracy did not improve. Both runs are in `bench/results/v1`.
+- **The test clips were corrected once, to version 2.** Review found upward
+  slides cut short, which punished every engine. Same lines, basses and seeds.
+- **An empty bar is never shown as a confident rest.** A dead cable, a stopped
+  take and a missed note all sound like one.
+- **Light swing written as plain eighths counts as right** under a swing heading.
+- **A take with no shared clock is moved by one constant shift** before scoring.
+  The app won't need this, because it records and clicks on one clock.
 - **A bar is printed as notes at 80% confidence.** Below that it is slashes.
 - **Python for the benchmark only.** It lives in `bench/` with its own lock file.
   Nothing in it ships in the app.
