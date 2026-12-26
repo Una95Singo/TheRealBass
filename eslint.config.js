@@ -28,7 +28,7 @@ export default tseslint.config(
   },
   {
     // Node scripts that also run code inside a browser page (Playwright evaluate callbacks).
-    files: ['**/e2e/**/*.mjs', '**/*.config.{js,mjs,ts}'],
+    files: ['**/e2e/**/*.mjs', 'gate1/tools/*.mjs', '**/*.config.{js,mjs,ts}'],
     languageOptions: {
       globals: {
         ...globals.node,

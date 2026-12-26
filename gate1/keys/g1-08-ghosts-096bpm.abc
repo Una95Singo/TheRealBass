@@ -1,0 +1,10 @@
+X:8
+T:8. Ghost notes
+M:4/4
+L:1/16
+Q:1/4=96
+K:Em clef=bass
+"Em7"E,,2!style=x!E,,E,, !style=x!E,,!style=x!E,,G,,2 A,,2!style=x!A,,A,, !style=x!A,,!style=x!A,,B,,2|E,,2!style=x!E,,E,, !style=x!E,,!style=x!E,,D,2 B,,2!style=x!A,,A,, G,,2!style=x!E,,!style=x!E,,|
+"A7"A,,2!style=x!A,,A,, !style=x!A,,!style=x!A,,^C,2 D,2!style=x!D,D, !style=x!D,!style=x!D,E,2|A,,2!style=x!A,,A,, !style=x!A,,!style=x!A,,G,2 E,2!style=x!D,D, ^C,2!style=x!A,,!style=x!A,,|
+"Em7"E,,2!style=x!E,,E,, !style=x!E,,!style=x!E,,G,,2 A,,2!style=x!A,,A,, !style=x!A,,!style=x!A,,B,,2|E,,4 z2!style=x!E,,!style=x!E,, D,2!style=x!D,B,, A,,G,,!style=x!E,,E,,|
+"C"C,2!style=x!A,,C, !style=x!A,,!style=x!A,,E,2 "D"D,2!style=x!D,D, !style=x!D,!style=x!D,F,2|"Em7"E,,2!style=x!E,,E,, !style=x!E,,!style=x!E,,B,,D, E,4z4|]

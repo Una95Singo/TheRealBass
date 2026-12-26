@@ -3,7 +3,8 @@
 One-page, Real Book-style gig charts for bass. Chords over slashes on a bass-clef
 staff, boxed rehearsal letters, a form roadmap with bar counts and ●◐○ confidence
 marks, key / tempo / feel, a "bass notes" box and a Nashville key. No lyrics, no
-melody, no note-for-note line.
+melody. A note-for-note bass line for the player's own copy is planned; see the
+December 2026 entry in `DECISIONS.md`.
 
 `PLAN.md` is the plan and the reasoning; `DECISIONS.md` the calls made along the
 way. The earlier note-for-note transcription experiment (TheRealBass) is

@@ -1,0 +1,10 @@
+X:3
+T:3. Sixteenths
+M:4/4
+L:1/16
+Q:1/4=96
+K:Am clef=bass
+"Am"A,,A,,A,,A,, A,,A,,C,D, E,E,D,C, A,,A,,G,,E,,|A,,2A,,A,, C,2A,,A,, D,C,A,,G,, A,,4|
+"F"F,,F,,F,,F,, A,,A,,C,C, F,,F,,A,,C, D,C,A,,F,,|"G"G,,G,,G,,G,, B,,B,,D,D, G,,2G,,G,, A,,A,,B,,B,,|
+"Am"A,,A,,E,E, A,,A,,G,G, E,D,C,A,, G,,A,,C,D,|E,3A,, A,,2C,D, E,2D,C, A,,2G,,A,,|
+"Dm"D,D,D,D, F,F,D,D, "E7"E,,E,,E,,E,, ^G,,G,,B,,B,,|"Am"A,,4 z4 A,,C,D,E, A,,4|]
