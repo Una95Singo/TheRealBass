@@ -18,6 +18,7 @@ apps/charts/          Vite + React + TypeScript app → charts.singolab.com
 packages/chart-core/  Chart JSON schema (zod), chartToAbc(), ABC dialect lint. Pure, unit-tested.
 workers/site/         Cloudflare Worker: serves apps/charts/dist as static assets, answers /api/*
 charts/               Seed charts, one Chart JSON per song
+bench/                Gate 1 benchmark: can software hear a bass line? (Python, see bench/README.md)
 reference/            The frozen reference page, its ABC goldens and render baselines
 prompts/              (Phase 3) versioned prompt files
 audio/                (Phase 4) empty until asked for

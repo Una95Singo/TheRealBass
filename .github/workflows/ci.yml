@@ -35,3 +35,18 @@ jobs:
             apps/charts/playwright-report
             apps/charts/test-results
           retention-days: 7
+
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install uv==0.11.32
+      - run: uv sync --locked
+      - run: uv run --locked pytest -q

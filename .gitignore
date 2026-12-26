@@ -8,3 +8,8 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+.venv/
+__pycache__/
+.pytest_cache/
+bench/private/
+bench/out/

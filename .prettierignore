@@ -4,3 +4,7 @@ dist
 reference/
 charts/*.json
 package-lock.json
+bench/results/
+bench/testset/
+bench/bassbench/
+bench/.venv/
